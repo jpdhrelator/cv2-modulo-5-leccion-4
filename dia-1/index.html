@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M5 L4 — Actividad: Callbacks &amp; Promesas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── VARIABLES ─── */
+    :root {
+      --ink:     #0b0b09;
+      --paper:   #f5f0e8;
+      --cream:   #ede8dc;
+      --gold:    #c8952a;
+      --gold-lt: #f0c040;
+      --rust:    #c0392b;
+      --slate:   #2c3e50;
+      --dim:     #7a7568;
+      --border:  #d5cfc2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── GRAIN TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: .6;
+    }
+
+    /* ─── MASTHEAD ─── */
+    header {
+      border-bottom: 3px double var(--ink);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 48px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .masthead-main {
+      padding: 36px 48px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: center;
+    }
+
+    .masthead-label {
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      line-height: 1.8;
+    }
+
+    .masthead-label strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .masthead-title-wrap {
+      text-align: center;
+      padding: 0 32px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .masthead-eyebrow {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .masthead-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3.5vw, 42px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    .masthead-subtitle {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 10px;
+      letter-spacing: .04em;
+    }
+
+    .masthead-right {
+      text-align: right;
+    }
+
+    .masthead-sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 48px;
+    }
+
+    .masthead-band {
+      text-align: center;
+      padding: 10px 48px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* ─── LAYOUT ─── */
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ─── INTRO GRID ─── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .intro-cell {
+      padding: 28px 32px;
+    }
+
+    .intro-cell:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .intro-cell-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .intro-cell ul { list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 6px; }
+    .intro-cell ul li { padding-left: 16px; position: relative; font-size: 13.5px; }
+    .intro-cell ul li::before { content: '—'; position: absolute; left: 0; color: var(--gold); font-size: 11px; top: 4px; line-height: 1; }
+
+    .intro-cell ol {
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      counter-reset: paso;
+    }
+
+    .intro-cell ol li {
+      counter-increment: paso;
+      padding-left: 28px;
+      position: relative;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .intro-cell ol li::before {
+      content: counter(paso);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      background: var(--gold);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── EXERCISE CARDS ─── */
+    .exercise-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--ink);
+      background: var(--paper);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .exercise-card-header {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exercise-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      line-height: 1;
+    }
+
+    .exercise-meta {
+      padding: 16px 24px;
+    }
+
+    .exercise-tag {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .exercise-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .exercise-body {
+      padding: 24px 28px;
+    }
+
+    .scenario {
+      font-style: italic;
+      color: var(--dim);
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    /* ─── REQ LIST ─── */
+    .req-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .req-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.6; }
+    .req-list li::before { content: '→'; position: absolute; left: 0; top: 3px; font-family: monospace; color: var(--gold); font-size: 12px; line-height: 1; }
+    .req-list li .detail { display: block; font-size: 12px; color: var(--dim); margin-top: 3px; font-style: italic; }
+
+    /* ─── HINT BOX ─── */
+    .hint-box {
+      background: #ede8dc;
+      border-left: 3px solid #c8952a;
+      padding: 12px 16px;
+      margin-top: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hint-box .hint-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .hint-box p {
+      color: var(--dim);
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      text-align: center;
+      margin: 48px 0;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .divider-text {
+      position: relative;
+      display: inline-block;
+      background: var(--paper);
+      padding: 0 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .divider-double {
+      border: none;
+      border-top: 3px double var(--border);
+      margin: 48px 0;
+    }
+
+    /* ─── PROJECT FINAL ─── */
+    .project-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      background: #f9f5ec;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .project-header {
+      padding: 28px 32px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .project-badge {
+      background: var(--gold);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      white-space: nowrap;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .project-subtitle {
+      font-size: 13px;
+      color: var(--dim);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .project-body {
+      padding: 28px 32px;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: var(--dim);
+      margin-bottom: 24px;
+      line-height: 1.7;
+      font-style: italic;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-group {
+      margin-bottom: 24px;
+    }
+
+    .req-group-title {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── ENTREGA CARD ─── */
+    .entrega-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--slate);
+      margin-top: 48px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .entrega-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+    }
+
+    .entrega-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entrega-body {
+      padding: 24px 28px;
+    }
+
+    .repo-block {
+      background: var(--ink);
+      color: var(--gold-lt);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      border-radius: 2px;
+      line-height: 1.9;
+    }
+
+    .repo-block .repo-comment {
+      color: #5a6a5a;
+      font-size: 11px;
+    }
+
+    .entrega-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .entrega-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 13.5px;
+    }
+
+    .entrega-steps li::before {
+      content: counter(step);
+      background: var(--slate);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .entrega-steps code {
+      background: var(--cream);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    /* ─── INLINE CODE ─── */
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      background: var(--cream);
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--slate);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 3px double var(--border);
+      padding: 20px 48px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    /* ─── PRINT ─── */
+    @media print {
+      body::before { display: none; }
+      header { border-bottom: 2px solid #000; }
+      .masthead-top { color: #555; }
+      .exercise-card,
+      .project-card,
+      .entrega-card { break-inside: avoid; page-break-inside: avoid; }
+      .hint-box { background: #f0ece4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     MASTHEAD
+══════════════════════════════════════════════════ -->
+<header>
+  <div class="masthead-top">
+    <span>Talento Digital &nbsp;|&nbsp; Módulo 5 — Frontend</span>
+    <span>Julio 2026</span>
+    <span>Actividad Práctica</span>
+  </div>
+
+  <div class="masthead-main">
+    <div class="masthead-label">
+      <strong>Lección 4</strong>
+      Actividad Individual<br>
+      Frontend II — Semestre 2
+    </div>
+
+    <div class="masthead-title-wrap">
+      <div class="masthead-eyebrow">Módulo 5 &nbsp;·&nbsp; JavaScript Asíncrono</div>
+      <h1 class="masthead-title">Callbacks y<br>Promesas</h1>
+      <p class="masthead-subtitle">Manejo de asincronía en JavaScript, de la teoría a la práctica</p>
+    </div>
+
+    <div class="masthead-label masthead-right">
+      <strong>Entrega: GitHub</strong>
+      Repositorio: m5-l4-promesas<br>
+      Branch: main
+    </div>
+  </div>
+
+  <hr class="masthead-sep">
+  <div class="masthead-band">— Lección 4 · Callbacks &amp; Promesas —</div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════════ -->
+<main>
+
+  <!-- INTRO GRID -->
+  <section class="intro-grid">
+    <div class="intro-cell">
+      <div class="intro-cell-title">Objetivo de la lección</div>
+      <p style="font-size:13.5px; color:var(--dim); margin-bottom:14px; line-height:1.6;">
+        Al finalizar esta actividad, el alumno será capaz de manejar operaciones asíncronas en JavaScript usando callbacks y Promesas, entendiendo por qué existen, qué problema resuelven y cómo encadenarlas correctamente.
+      </p>
+      <ul>
+        <li>Funciones asíncronas con <code>setTimeout</code> y funciones de callback</li>
+        <li>El problema del "Callback Hell" y por qué las Promesas lo resuelven</li>
+        <li>Creación de Promesas con <code>new Promise((resolve, reject) => {})</code></li>
+        <li>Encadenamiento con <code>.then()</code> y manejo de errores con <code>.catch()</code></li>
+        <li>Patrón <em>promisify</em>: convertir una función de callback en una que retorna Promesa</li>
+        <li>Ejecución en paralelo con <code>Promise.all()</code></li>
+        <li>Combinadores <code>Promise.race()</code> y <code>Promise.allSettled()</code></li>
+      </ul>
+    </div>
+
+    <div class="intro-cell">
+      <div class="intro-cell-title">Instrucciones generales</div>
+      <ol>
+        <li>Todos los ejercicios se resuelven y se prueban <strong>directamente en el navegador</strong>: abre la consola con F12 (o clic derecho → Inspeccionar → Console) y pega tu código ahí, o enlázalo con una etiqueta <code>&lt;script&gt;</code> en un archivo <code>.html</code>.</li>
+        <li>Usa <strong>JavaScript puro</strong> (vanilla JS). No se permite ninguna librería externa ni Node.js — todo corre en el navegador.</li>
+        <li><strong>No uses <code>async/await</code></strong> en ningún ejercicio de esta actividad. El objetivo es dominar callbacks y Promesas con <code>.then()</code>/<code>.catch()</code> antes de pasar a la sintaxis moderna en la próxima lección.</li>
+        <li>El proyecto final debe estar en su propio archivo <code>seguimiento.js</code>.</li>
+        <li>Sube tu trabajo a GitHub antes de la fecha de entrega y comparte el enlace del repositorio.</li>
+        <li>Nombra las variables y funciones en <strong>camelCase</strong> y en español o inglés, de forma descriptiva.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── MINI EJERCICIOS ─── -->
+  <div class="section-label">Mini Ejercicios &nbsp;(1 – 5)</div>
+
+  <div class="exercise-grid">
+
+    <!-- ══════════════════════════════════════
+         MINI 1 — Semáforo con setTimeout
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">1</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; setTimeout &amp; Callbacks</div>
+          <h2 class="exercise-title">El semáforo con setTimeout</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Necesitas simular un semáforo que cambia de color automáticamente: rojo → amarillo → verde, respetando un tiempo de espera entre cada cambio.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea un array <code>const colores = ['rojo', 'amarillo', 'verde'];</code> y una función <code>cambiarSemaforo(colores, callback)</code>.
+          </li>
+          <li>
+            Usa <code>setTimeout</code> para mostrar "rojo" en consola, y dentro de ese mismo <code>setTimeout</code> usa otro <code>setTimeout</code> para mostrar "amarillo", y dentro de ese otro más para mostrar "verde". Usa 1000ms entre cada cambio.
+            <span class="detail">No uses setInterval — el ejercicio busca que practiques anidar un setTimeout dentro de otro.</span>
+          </li>
+          <li>
+            Cuando se muestre "verde", llama a <code>callback()</code> para avisar que el semáforo terminó su ciclo, e imprime en consola "Ciclo completo".
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Empieza por lo simple: un solo <code>setTimeout</code> que imprime "rojo". Luego, dentro de su función, agrega un segundo <code>setTimeout</code> que imprima "amarillo". Recién cuando eso funcione, agrega el tercero para "verde" y ahí llama al <code>callback</code>. Ve probando cada nivel antes de agregar el siguiente.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 2 — Cola de pedidos con callbacks
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">2</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Callback Hell</div>
+          <h2 class="exercise-title">Cola de pedidos de cocina</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          La cocina de un restaurante procesa un pedido en tres pasos estrictamente secuenciales: preparar el plato, servirlo y cobrarlo. Cada paso solo puede comenzar cuando el anterior terminó. Vas a construir este flujo con callbacks puros — y a sentir en carne propia por qué existe el término "Callback Hell".
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea <code>prepararPlato(nombre, callback)</code>, que simula la preparación con <code>setTimeout</code> (1000ms) y llama a <code>callback(nombre)</code> cuando termina.
+          </li>
+          <li>
+            Crea <code>servirPedido(plato, callback)</code>, que simula servir con un <code>setTimeout</code> más corto (500ms) y llama al callback cuando termina.
+          </li>
+          <li>
+            Crea <code>cobrarPedido(plato, callback)</code> de forma equivalente (setTimeout de 500ms).
+          </li>
+          <li>
+            Encadena las tres funciones anidando callbacks: llama a <code>prepararPlato</code>, y dentro de su callback llama a <code>servirPedido</code>, y dentro de ese callback llama a <code>cobrarPedido</code>. Imprime en consola un mensaje en cada paso ("Preparando...", "Sirviendo...", "Cobrando...").
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Fíjate cómo el código se va "escalonando" hacia la derecha con cada función anidada dentro de la anterior. Eso es justamente lo que se conoce como <strong>"Callback Hell"</strong>. En el próximo ejercicio vas a resolver este mismo problema con Promesas y vas a notar la diferencia.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 3 — Login con Promises
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">3</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Promise, .then() &amp; .catch()</div>
+          <h2 class="exercise-title">Login con Promises</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Un sistema de autenticación: el usuario ingresa sus credenciales, el servidor las valida y, si son correctas, carga su perfil. Cualquier fallo en el camino debe cortar el flujo y mostrar un mensaje de error claro, sin ejecutar los pasos siguientes.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea <code>autenticar(usuario, contrasena)</code>, que retorna un <code>new Promise(...)</code>. Dentro, simula la verificación con <code>setTimeout</code> (500ms). Si <code>usuario === 'admin'</code> y <code>contrasena === '1234'</code>, resuelve (<code>resolve</code>) con un objeto de datos del usuario. En cualquier otro caso, rechaza (<code>reject</code>) con un <code>Error</code> descriptivo.
+          </li>
+          <li>
+            Crea <code>cargarPerfil(userId)</code>, que retorna una Promesa con datos de perfil (nombre, email, rol), simulando 400ms de latencia con <code>setTimeout</code>.
+          </li>
+          <li>
+            Encadena ambas funciones con <code>.then()</code>: <code>autenticar(...)</code> → si resuelve, pasa el <code>userId</code> a <code>cargarPerfil(...)</code> → imprime los datos del perfil. Agrega un único <code>.catch()</code> al final de la cadena para capturar cualquier error de cualquiera de los dos pasos.
+            <span class="detail">Recuerda: dentro de un .then() debes retornar la siguiente Promesa para que el siguiente .then() la reciba encadenada.</span>
+          </li>
+          <li>
+            Prueba el flujo completo dos veces: una con credenciales válidas (debe llegar al perfil) y otra con credenciales inválidas (debe caer directo al <code>.catch()</code>, sin intentar cargar el perfil).
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Una Promesa rechazada salta directo al <code>.catch()</code> más cercano en la cadena, saltándose todos los <code>.then()</code> intermedios. Esto te permite centralizar el manejo de errores en un solo lugar al final de la cadena, en vez de revisar el error en cada callback como en el Mini 2. <strong>Desafío opcional:</strong> intenta reescribir el Mini 2 (cola de pedidos) usando Promesas y <code>.then()</code> en vez de callbacks anidados, y compara cuánto más plano queda el código.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 4 — Promisify
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">4</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Patrón Promisify</div>
+          <h2 class="exercise-title">De callback a Promesa (promisify)</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Tienes esta función ya hecha que consulta el clima de una ciudad usando la convención de callback <code>callback(error, dato)</code>, y quieres poder usarla con <code>.then()</code>/<code>.catch()</code> en vez de pasarle un callback.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Parte de esta función dada (no la modifiques):
+            <span class="detail">function obtenerClima(ciudad, callback) { setTimeout(() => { if (ciudad === 'Santiago' || ciudad === 'Valparaíso') callback(null, { ciudad, temperatura: 18 }); else callback(new Error('Ciudad no encontrada: ' + ciudad)); }, 400); }</span>
+          </li>
+          <li>
+            Crea <code>obtenerClimaPromesa(ciudad)</code>, que envuelve <code>obtenerClima</code> en un <code>new Promise((resolve, reject) => {...})</code>: dentro, llama a <code>obtenerClima</code> pasándole un callback que haga <code>resolve(dato)</code> si no hubo error, o <code>reject(error)</code> si lo hubo.
+          </li>
+          <li>
+            Usa <code>obtenerClimaPromesa</code> para consultar el clima de "Santiago" y de "Valparaíso" <strong>en secuencia</strong>, encadenando con <code>.then()</code> (la segunda consulta solo se hace cuando la primera resolvió).
+          </li>
+          <li>
+            Prueba también el camino de error: llama a <code>obtenerClimaPromesa</code> con una ciudad que no exista y verifica que el <code>.catch()</code> capture el error correctamente.
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>El patrón base es siempre el mismo: <code>new Promise((resolve, reject) => { obtenerClima(ciudad, (err, data) => { if (err) reject(err); else resolve(data); }); })</code>. Este truco de "envolver" una función de callback dentro de una Promesa se llama <em>promisify</em>, y es muy común cuando trabajas con librerías antiguas que todavía usan callbacks.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 5 — Promise.all, race y allSettled
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">5</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Promise.all / race / allSettled</div>
+          <h2 class="exercise-title">Cargando un dashboard: combinadores de Promesas</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Un dashboard necesita datos de tres fuentes distintas. Algunas peticiones son más rápidas que otras, y una de ellas puede fallar. Vas a probar tres formas distintas de esperar varias Promesas a la vez.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea 3 funciones que retornan Promesas: <code>getUsuarios()</code> (800ms), <code>getProductos()</code> (600ms), <code>getVentas()</code> (700ms, rechaza el 30% de las veces con <code>Math.random()</code>).
+            <span class="detail">Cada una simula una petición con setTimeout dentro de un new Promise.</span>
+          </li>
+          <li>
+            Usa <code>Promise.all([...])</code> para esperar las 3 a la vez e imprime los tres resultados juntos. Agrega un <code>.catch()</code> — recuerda que <code>Promise.all</code> rechaza completo si cualquiera de las 3 falla.
+          </li>
+          <li>
+            Usa <code>Promise.race([...])</code> con las mismas 3 Promesas para saber cuál responde primero, e imprime cuál fue.
+            <span class="detail">Promise.race resuelve o rechaza tan pronto como la PRIMERA promesa del array termina, sin importar las demás.</span>
+          </li>
+          <li>
+            Usa <code>Promise.allSettled([...])</code> con las mismas 3 Promesas y recorre el resultado con <code>.forEach()</code>, imprimiendo si cada una fue <code>'fulfilled'</code> o <code>'rejected'</code>.
+            <span class="detail">A diferencia de Promise.all, allSettled nunca rechaza: siempre resuelve con un array de objetos { status, value } o { status, reason }.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Los tres combinadores reciben un array de Promesas, pero se comportan distinto ante un fallo: <code>Promise.all</code> es "todo o nada", <code>Promise.race</code> solo le importa la más rápida (sea éxito o error), y <code>Promise.allSettled</code> nunca falla globalmente — te da el detalle de cada una por separado. Ejecuta el ejercicio varias veces para ver cómo cambia el resultado de <code>getVentas()</code> al fallar aleatoriamente.</p>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /exercise-grid -->
+
+  <!-- ─── DIVIDER PROYECTO FINAL ─── -->
+  <div class="divider">
+    <span class="divider-text">— Proyecto Final —</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       PROYECTO FINAL — Seguimiento de Pedidos
+  ══════════════════════════════════════════════════════════ -->
+  <article class="project-card">
+    <div class="project-header">
+      <div class="project-badge">Proyecto Final</div>
+      <div>
+        <h2 class="project-title">Sistema de Seguimiento de Pedidos</h2>
+        <p class="project-subtitle">Construido 100% con callbacks y Promesas — sin async/await</p>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <p class="project-desc">
+        Retomando la cocina del Mini 2, ahora vas a construir el sistema que le permite a un cliente consultar el estado de su pedido (como cuando rastreas un delivery): "preparando" → "en camino" → "entregado". El sistema reintenta automáticamente si el servidor no responde, y una vez que un pedido ya fue entregado, no tiene sentido seguir preguntándole al servidor por él. El archivo debe llamarse <code>seguimiento.js</code> y funcionar de forma autónoma. Todo el manejo de asincronía debe resolverse con <code>.then()</code>/<code>.catch()</code> y recursión — <strong>sin usar <code>async/await</code></strong>.
+      </p>
+
+      <!-- GRUPO 1: La clase SeguimientoPedidos -->
+      <div class="req-group">
+        <div class="req-group-title">1 · La clase SeguimientoPedidos</div>
+        <ul class="req-list">
+          <li>
+            Define <code>class SeguimientoPedidos</code> con dos campos privados: <code>#pedidos</code> (un <code>Map</code> vacío) y <code>#totalConsultas</code> (un número, inicia en 0).
+            <span class="detail">#pedidos guarda el último estado conocido de cada pedido usando su id como llave. #totalConsultas se incrementa cada vez que se llama a consultarEstado(), sin importar el resultado.</span>
+          </li>
+          <li>
+            Implementa <code>consultarEstado(pedidoId)</code>, que retorna una Promesa. Si el pedido ya está registrado en <code>#pedidos</code> con estado <code>'entregado'</code>, resuelve inmediatamente con ese estado — ya sabemos que llegó, no vale la pena preguntarle de nuevo al servidor. Si no, simula una consulta al servidor con <code>setTimeout</code> (tiempo aleatorio entre 500 y 1000ms) que puede rechazar con un <strong>20% de probabilidad</strong> (simulando que el servidor no respondió).
+            <span class="detail">Si la consulta tiene éxito, calcula el siguiente estado según el anterior: si el pedido no tenía estado registrado, pasa a 'preparando'; si estaba 'preparando', pasa a 'en camino'; si estaba 'en camino', pasa a 'entregado'. Guarda el nuevo estado en #pedidos y resuelve con él.</span>
+          </li>
+          <li>
+            Implementa <code>consultarConReintentos(pedidoId, intentosRestantes = 3)</code> usando <strong>recursión con Promesas</strong>: llama a <code>this.consultarEstado(pedidoId)</code>, y si la Promesa se rechaza y quedan intentos, vuelve a llamarse a sí misma dentro del <code>.catch()</code> con un intento menos. Si se agotan los intentos, rechaza con un error final indicando cuántos intentos se hicieron.
+            <span class="detail">Esta es la parte más desafiante del proyecto: no hay bucles ni await, la repetición se logra retornando la promesa de la propia llamada recursiva dentro del .catch().</span>
+          </li>
+          <li>
+            Implementa <code>cancelarSeguimiento(pedidoId)</code>, un método síncrono que elimina ese pedido de <code>#pedidos</code> usando <code>this.#pedidos.delete(pedidoId)</code> (por ejemplo, si el cliente cancela el pedido y quiere volver a rastrear uno nuevo con el mismo id).
+          </li>
+          <li>
+            Implementa el getter <code>get estadisticas()</code>, que retorna un objeto plano con: <code>totalConsultas</code>, <code>entregasConfirmadas</code> (veces que un pedido ya estaba 'entregado' y no fue al servidor), <code>consultasAlServidor</code> (las que sí simularon una consulta real) y <code>tasaExito</code> (porcentaje formateado como string, ej. <code>"83.3%"</code>).
+            <span class="detail">Necesitas llevar contadores internos adicionales para poder calcular estas estadísticas.</span>
+          </li>
+          <li>
+            <strong>Desafío extra:</strong> implementa <code>consultarConTimeout(pedidoId, ms)</code>, que use <code>Promise.race()</code> entre <code>this.consultarEstado(pedidoId)</code> y una Promesa que rechace pasado <code>ms</code> milisegundos con el error <code>"Tiempo de espera agotado"</code>. La consulta debe darse por fallida si tarda más de <code>ms</code>, aunque la consulta simulada siga corriendo de fondo.
+            <span class="detail">Este es el punto más difícil del proyecto: combina lo aprendido en el Mini 5 (Promise.race) con la clase completa. Piensa en crear una segunda Promesa solo con setTimeout + reject, y correrla en carrera contra this.consultarEstado(pedidoId).</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 2: Script de prueba -->
+      <div class="req-group">
+        <div class="req-group-title">2 · Script de prueba</div>
+        <ul class="req-list">
+          <li>
+            Crea una instancia: <code>const sp = new SeguimientoPedidos();</code>
+          </li>
+          <li>
+            Usa estos ids de pedido de ejemplo para todas las pruebas: <code>'PED-101'</code>, <code>'PED-102'</code>, <code>'PED-103'</code>, <code>'PED-104'</code>, <code>'PED-105'</code>.
+          </li>
+          <li>
+            Encadena 4 llamadas seguidas a <code>consultarConReintentos('PED-101')</code> usando <code>.then()</code> y observa en consola cómo el estado avanza: preparando → en camino → entregado → entregado otra vez (esta última ya no consulta al servidor, responde al instante).
+            <span class="detail">Puedes encadenar todas dentro de un solo .then() secuencial, o lanzarlas independientes — pero deja claro en un comentario cuál elegiste y por qué.</span>
+          </li>
+          <li>
+            Usa <code>Promise.all([...])</code> con <code>'PED-102'</code>, <code>'PED-103'</code> y <code>'PED-104'</code> para consultarlos simultáneamente, midiendo el tiempo total con <code>Date.now()</code>.
+          </li>
+          <li>
+            Usa <code>Promise.allSettled([...])</code> con <code>'PED-102'</code>, <code>'PED-103'</code> y <code>'PED-105'</code> para ver cuáles consultas se resolvieron y cuáles fallaron por el servidor caído.
+          </li>
+          <li>
+            Al final de todas las pruebas, imprime las estadísticas con <code>console.table(sp.estadisticas)</code>.
+          </li>
+          <li>
+            Cancela el seguimiento de <code>'PED-101'</code> con <code>cancelarSeguimiento('PED-101')</code> y vuelve a consultarlo con <code>consultarConReintentos('PED-101')</code> para confirmar que vuelve a empezar desde "preparando" (ya no queda registrado como entregado).
+          </li>
+          <li>
+            Si implementaste el desafío extra, llama a <code>consultarConTimeout('PED-105', 300)</code> con un tiempo bajo (300ms) para forzar que se cumpla el timeout, e imprime el error resultante.
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 3: Requisitos técnicos -->
+      <div class="req-group">
+        <div class="req-group-title">3 · Requisitos técnicos obligatorios</div>
+        <ul class="req-list">
+          <li>
+            <strong>No se permite <code>async/await</code></strong> en ningún método de la clase ni en el script de prueba. Toda la asincronía se resuelve con <code>.then()</code>, <code>.catch()</code> y recursión.
+            <span class="detail">Este es el requisito central del proyecto: demostrar dominio de Promesas antes de aprender la sintaxis moderna.</span>
+          </li>
+          <li>
+            Los campos <code>#pedidos</code> y <code>#totalConsultas</code> deben ser realmente privados (usando <code>#</code>), no solo por convención de nombre.
+          </li>
+          <li>
+            El código debe estar organizado en métodos con nombres descriptivos, tal como se especifica arriba — evita bloques de más de 20 líneas sin extraer funciones auxiliares.
+          </li>
+          <li>
+            Cada rechazo de Promesa debe usar objetos <code>Error</code> reales (<code>reject(new Error('mensaje'))</code>), nunca strings sueltos.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-box">
+        <div class="hint-label">Pista del proyecto</div>
+        <p>Divide el trabajo en etapas: (1) implementa <code>consultarEstado()</code> y pruébalo solo, llamándolo varias veces seguidas con el mismo id para ver cómo avanza de "preparando" a "entregado"; (2) implementa <code>consultarConReintentos()</code> y verifica que efectivamente reintenta cuando el servidor falla; (3) confirma que, una vez "entregado", las siguientes consultas al mismo pedido responden al instante sin simular la petición; (4) recién ahí agrega las estadísticas y el script de prueba completo con los combinadores. Para la recursión del retry, piensa en la estructura: <code>return this.consultarEstado(pedidoId).catch(error => { if (intentosRestantes > 1) return this.consultarConReintentos(pedidoId, intentosRestantes - 1); throw new Error(...); });</code></p>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─── ENTREGA ─── -->
+  <div class="entrega-card">
+    <div class="entrega-header">
+      <h2 class="entrega-title">Instrucciones de entrega &nbsp;·&nbsp; GitHub</h2>
+    </div>
+    <div class="entrega-body">
+      <div class="repo-block">
+        <span class="repo-comment"># Datos del repositorio</span><br>
+        Repositorio: &nbsp;&nbsp;<strong>m5-l4-promesas</strong><br>
+        Branch: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>main</strong><br>
+        Archivos: &nbsp;&nbsp;&nbsp;&nbsp;<strong>mini1.js … mini5.js + seguimiento.js</strong><br>
+        <span class="repo-comment"># (o script.js con todos los ejercicios si prefieres un solo archivo)</span>
+      </div>
+
+      <ol class="entrega-steps">
+        <li>
+          Dentro de tu carpeta de trabajo, inicializa el repositorio Git:<br>
+          <code>git init</code>
+        </li>
+        <li>
+          Agrega todos los archivos al staging y crea el commit inicial:<br>
+          <code>git add .</code> &nbsp;→&nbsp; <code>git commit -m "feat: actividad lección 4 callbacks y promesas"</code>
+        </li>
+        <li>
+          Crea un repositorio nuevo en <strong>github.com</strong> con el nombre exacto <code>m5-l4-promesas</code>. Déjalo público y <em>sin</em> inicializar (sin README).
+        </li>
+        <li>
+          Conecta tu repositorio local con GitHub y sube el código:<br>
+          <code>git remote add origin https://github.com/TU_USUARIO/m5-l4-promesas.git</code><br>
+          <code>git push -u origin main</code>
+        </li>
+        <li>
+          Verifica que todos los archivos aparezcan correctamente en GitHub y comparte el enlace del repositorio con tu docente.
+        </li>
+      </ol>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer>
+  Módulo 5 &nbsp;·&nbsp; Lección 4 &nbsp;·&nbsp; Talento Digital para Chile &nbsp;—&nbsp;
+  Ejercicios de práctica, no distribuir
+</footer>
+
+</body>
+</html>

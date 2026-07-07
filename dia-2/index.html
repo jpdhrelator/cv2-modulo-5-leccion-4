@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M5 L4 — Actividad: async / await</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─── VARIABLES ─── */
+    :root {
+      --ink:     #0b0b09;
+      --paper:   #f5f0e8;
+      --cream:   #ede8dc;
+      --gold:    #c8952a;
+      --gold-lt: #f0c040;
+      --rust:    #c0392b;
+      --slate:   #2c3e50;
+      --dim:     #7a7568;
+      --border:  #d5cfc2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ─── GRAIN TEXTURE ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: .6;
+    }
+
+    /* ─── MASTHEAD ─── */
+    header {
+      border-bottom: 3px double var(--ink);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 48px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .masthead-main {
+      padding: 36px 48px 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+      align-items: center;
+    }
+
+    .masthead-label {
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      line-height: 1.8;
+    }
+
+    .masthead-label strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .masthead-title-wrap {
+      text-align: center;
+      padding: 0 32px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .masthead-eyebrow {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .masthead-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3.5vw, 42px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    .masthead-subtitle {
+      font-size: 12px;
+      color: var(--dim);
+      margin-top: 10px;
+      letter-spacing: .04em;
+    }
+
+    .masthead-right {
+      text-align: right;
+    }
+
+    .masthead-sep {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0 48px;
+    }
+
+    .masthead-band {
+      text-align: center;
+      padding: 10px 48px;
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* ─── LAYOUT ─── */
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+    }
+
+    /* ─── INTRO GRID ─── */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+
+    .intro-cell {
+      padding: 28px 32px;
+    }
+
+    .intro-cell:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .intro-cell-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      color: var(--gold);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .intro-cell ul { list-style: none; padding-left: 0; display: flex; flex-direction: column; gap: 6px; }
+    .intro-cell ul li { padding-left: 16px; position: relative; font-size: 13.5px; }
+    .intro-cell ul li::before { content: '—'; position: absolute; left: 0; color: var(--gold); font-size: 11px; top: 4px; line-height: 1; }
+
+    .intro-cell ol {
+      padding-left: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      counter-reset: paso;
+    }
+
+    .intro-cell ol li {
+      counter-increment: paso;
+      padding-left: 28px;
+      position: relative;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .intro-cell ol li::before {
+      content: counter(paso);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      width: 18px;
+      height: 18px;
+      background: var(--gold);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    /* ─── SECTION HEADERS ─── */
+    .section-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── EXERCISE CARDS ─── */
+    .exercise-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .exercise-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--ink);
+      background: var(--paper);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .exercise-card-header {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exercise-number {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold);
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      line-height: 1;
+    }
+
+    .exercise-meta {
+      padding: 16px 24px;
+    }
+
+    .exercise-tag {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .exercise-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .exercise-body {
+      padding: 24px 28px;
+    }
+
+    .scenario {
+      font-style: italic;
+      color: var(--dim);
+      font-size: 13.5px;
+      line-height: 1.65;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+
+    /* ─── REQ LIST ─── */
+    .req-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .req-list li { position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.6; }
+    .req-list li::before { content: '→'; position: absolute; left: 0; top: 3px; font-family: monospace; color: var(--gold); font-size: 12px; line-height: 1; }
+    .req-list li .detail { display: block; font-size: 12px; color: var(--dim); margin-top: 3px; font-style: italic; }
+
+    /* ─── HINT BOX ─── */
+    .hint-box {
+      background: #ede8dc;
+      border-left: 3px solid #c8952a;
+      padding: 12px 16px;
+      margin-top: 20px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .hint-box .hint-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .hint-box p {
+      color: var(--dim);
+    }
+
+    /* ─── CODE STARTER ─── */
+    .code-starter {
+      background: #16150f;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      margin-top: 16px;
+      padding: 14px 18px;
+      overflow-x: auto;
+    }
+
+    .code-starter .c-label {
+      display: block;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--gold-lt);
+      margin-bottom: 10px;
+    }
+
+    .code-starter pre {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      line-height: 1.75;
+      color: #cfc8b6;
+      white-space: pre;
+      margin: 0;
+    }
+
+    .code-starter .todo { color: #f0c040; }
+    .code-starter .cmt  { color: #6f6a5a; font-style: italic; }
+    .code-starter .kw   { color: #e8a666; }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      text-align: center;
+      margin: 48px 0;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .divider-text {
+      position: relative;
+      display: inline-block;
+      background: var(--paper);
+      padding: 0 20px;
+      font-family: 'Playfair Display', serif;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .divider-double {
+      border: none;
+      border-top: 3px double var(--border);
+      margin: 48px 0;
+    }
+
+    /* ─── PROJECT FINAL ─── */
+    .project-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      background: #f9f5ec;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .project-header {
+      padding: 28px 32px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .project-badge {
+      background: var(--gold);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      white-space: nowrap;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .project-subtitle {
+      font-size: 13px;
+      color: var(--dim);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .project-body {
+      padding: 28px 32px;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: var(--dim);
+      margin-bottom: 24px;
+      line-height: 1.7;
+      font-style: italic;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .req-group {
+      margin-bottom: 24px;
+    }
+
+    .req-group-title {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── ENTREGA CARD ─── */
+    .entrega-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--slate);
+      margin-top: 48px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .entrega-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+    }
+
+    .entrega-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entrega-body {
+      padding: 24px 28px;
+    }
+
+    .repo-block {
+      background: var(--ink);
+      color: var(--gold-lt);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      border-radius: 2px;
+      line-height: 1.9;
+    }
+
+    .repo-block .repo-comment {
+      color: #5a6a5a;
+      font-size: 11px;
+    }
+
+    .entrega-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      counter-reset: step;
+    }
+
+    .entrega-steps li {
+      counter-increment: step;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      font-size: 13.5px;
+    }
+
+    .entrega-steps li::before {
+      content: counter(step);
+      background: var(--slate);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .entrega-steps code {
+      background: var(--cream);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    /* ─── INLINE CODE ─── */
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      background: var(--cream);
+      padding: 1px 5px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--slate);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 3px double var(--border);
+      padding: 20px 48px;
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .08em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    /* ─── PRINT ─── */
+    @media print {
+      body::before { display: none; }
+      header { border-bottom: 2px solid #000; }
+      .masthead-top { color: #555; }
+      .exercise-card,
+      .project-card,
+      .entrega-card { break-inside: avoid; page-break-inside: avoid; }
+      .hint-box { background: #f0ece4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     MASTHEAD
+══════════════════════════════════════════════════ -->
+<header>
+  <div class="masthead-top">
+    <span>Talento Digital &nbsp;|&nbsp; Módulo 5 — Frontend</span>
+    <span>Julio 2026</span>
+    <span>Actividad Práctica</span>
+  </div>
+
+  <div class="masthead-main">
+    <div class="masthead-label">
+      <strong>Lección 4</strong>
+      Actividad Individual<br>
+      Frontend II — Semestre 2
+    </div>
+
+    <div class="masthead-title-wrap">
+      <div class="masthead-eyebrow">Módulo 5 &nbsp;·&nbsp; JavaScript Asíncrono</div>
+      <h1 class="masthead-title">async / await</h1>
+      <p class="masthead-subtitle">Escribir código asíncrono que se lee como código normal</p>
+    </div>
+
+    <div class="masthead-label masthead-right">
+      <strong>Entrega: GitHub</strong>
+      Repositorio: m5-l4-async<br>
+      Branch: main
+    </div>
+  </div>
+
+  <hr class="masthead-sep">
+  <div class="masthead-band">— Lección 4 · async / await —</div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════════ -->
+<main>
+
+  <!-- INTRO GRID -->
+  <section class="intro-grid">
+    <div class="intro-cell">
+      <div class="intro-cell-title">Objetivo de la actividad</div>
+      <p style="font-size:13.5px; color:var(--dim); margin-bottom:14px; line-height:1.6;">
+        Ya sabes crear y encadenar Promesas con <code>.then()</code>. En esta actividad vas a dominar <code>async/await</code>: la forma moderna de trabajar con asincronía, que hace que el código se lea de arriba hacia abajo como si fuera síncrono.
+      </p>
+      <ul>
+        <li>Declarar funciones con <code>async</code> y entender que siempre retornan una Promesa</li>
+        <li>Usar <code>await</code> para esperar el resultado de una Promesa sin congelar el navegador</li>
+        <li>Traducir una cadena de <code>.then()</code> a <code>async/await</code></li>
+        <li>Manejar errores con <code>try / catch / finally</code></li>
+        <li>Diferenciar cuándo esperar <strong>en secuencia</strong> y cuándo <strong>en paralelo</strong></li>
+        <li>Ejecutar varias Promesas a la vez con <code>await Promise.all([...])</code></li>
+      </ul>
+    </div>
+
+    <div class="intro-cell">
+      <div class="intro-cell-title">Instrucciones generales</div>
+      <ol>
+        <li>Todos los ejercicios se resuelven y se prueban <strong>directamente en el navegador</strong>: abre la consola con F12 (o clic derecho → Inspeccionar → Console) y pega tu código ahí, o enlázalo con una etiqueta <code>&lt;script&gt;</code> en un archivo <code>.html</code>.</li>
+        <li>Usa <strong>JavaScript puro</strong> (vanilla JS). No se permite ninguna librería externa — todo corre en el navegador.</li>
+        <li>Simula las operaciones asíncronas (esperas, cargas) con <code>setTimeout</code> dentro de una Promesa. Por ahora todos los datos son inventados por ti — no consultamos ningún servidor externo.</li>
+        <li>El proyecto final debe estar en su propio archivo <code>panel.html</code> con su <code>&lt;script&gt;</code>.</li>
+        <li>Sube tu trabajo a GitHub antes de la fecha de entrega y comparte el enlace del repositorio.</li>
+        <li>Nombra las variables y funciones en <strong>camelCase</strong> y de forma descriptiva.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── MINI EJERCICIOS ─── -->
+  <div class="section-label">Mini Ejercicios &nbsp;(1 – 5)</div>
+
+  <div class="exercise-grid">
+
+    <!-- ══════════════════════════════════════
+         MINI 1 — Tu primera función async
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">1</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; async &amp; await</div>
+          <h2 class="exercise-title">Tu primera función async</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Antes de correr, hay que caminar. En este primer ejercicio creas una función <code>async</code>, esperas un rato con <code>await</code> y compruebas con tus propios ojos que una función <code>async</code> siempre te devuelve una Promesa.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea una función auxiliar <code>esperar(ms)</code> que retorne <code>new Promise(resolve => setTimeout(resolve, ms))</code>.
+            <span class="detail">Esta función te deja "pausar" con await. La vas a reutilizar en varios ejercicios.</span>
+          </li>
+          <li>
+            Crea <code>async function cargarPerfil(nombre)</code> que: imprima <code>"Cargando perfil..."</code>, espere 1 segundo con <code>await esperar(1000)</code>, imprima <code>"¡Perfil listo!"</code> y finalmente <code>return</code> un objeto <code>{ nombre, rol: 'estudiante' }</code>.
+          </li>
+          <li>
+            Llama a <code>cargarPerfil('Ana')</code> y, como devuelve una Promesa, usa <code>.then(perfil =&gt; console.log(perfil))</code> para ver el objeto retornado.
+            <span class="detail">Comprueba que aunque adentro hiciste return de un objeto normal, afuera lo recibes con .then() — porque async SIEMPRE envuelve el retorno en una Promesa.</span>
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Fíjate en el orden de los mensajes en la consola: primero "Cargando perfil...", un segundo de espera, y recién después "¡Perfil listo!". Eso es <code>await</code> pausando la función <strong>sin congelar</strong> la página. Recuerda: <code>await</code> solo puede usarse <strong>dentro</strong> de una función marcada con <code>async</code>.</p>
+        </div>
+
+        <div class="code-starter">
+          <span class="c-label">🧩 Código para arrancar — completa los 👉</span>
+<pre><span class="cmt">// 1) Helper para "pausar" con await</span>
+<span class="kw">function</span> esperar(ms) {
+  <span class="kw">return new</span> Promise(resolve =&gt; setTimeout(resolve, ms));
+}
+
+<span class="cmt">// 2) Tu función async</span>
+<span class="kw">async function</span> cargarPerfil(nombre) {
+  console.log(<span class="cmt">'Cargando perfil...'</span>);
+  <span class="todo">// 👉 espera 1 segundo:  await esperar(1000)</span>
+  <span class="todo">// 👉 imprime "¡Perfil listo!"</span>
+  <span class="todo">// 👉 return { nombre, rol: 'estudiante' }</span>
+}
+
+<span class="cmt">// 3) Llamala y usa .then() para ver el objeto que devuelve</span>
+<span class="todo">// 👉 cargarPerfil('Ana').then(perfil =&gt; console.log(perfil))</span>
+</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 2 — De .then() a async/await
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">2</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; traducir .then() a await</div>
+          <h2 class="exercise-title">De <code>.then()</code> a <code>await</code></h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          async/await no reemplaza a las Promesas: las usa por debajo. Para comprobarlo, vas a tomar un código escrito con <code>.then()</code> y a reescribirlo con <code>await</code>, obteniendo exactamente el mismo resultado pero con un código más plano.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Parte de esta función dada (no la modifiques): <code>function obtenerNumero() { return new Promise(resolve =&gt; setTimeout(() =&gt; resolve(42), 500)); }</code>
+          </li>
+          <li>
+            Primero úsala con <code>.then()</code>: <code>obtenerNumero().then(n =&gt; console.log('Con then:', n))</code>.
+          </li>
+          <li>
+            Ahora escribe <code>async function mostrarNumero()</code> que haga lo mismo pero con <code>await</code>: guarda el resultado en una constante (<code>const n = await obtenerNumero();</code>) e imprímelo con <code>console.log('Con await:', n)</code>.
+            <span class="detail">Fíjate: con await, la variable "n" YA es el número 42 directamente. No es una Promesa, no necesitas .then().</span>
+          </li>
+          <li>
+            Ejecuta ambas versiones y confirma que imprimen el mismo <code>42</code>.
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>La regla mental para traducir: cada <code>.then(valor =&gt; { ... })</code> se convierte en <code>const valor = await ...;</code> seguido del código que iba dentro. Es la misma lógica, escrita de forma más directa.</p>
+        </div>
+
+        <div class="code-starter">
+          <span class="c-label">🧩 Código para arrancar — completa los 👉</span>
+<pre><span class="cmt">// Función dada — NO la modifiques</span>
+<span class="kw">function</span> obtenerNumero() {
+  <span class="kw">return new</span> Promise(resolve =&gt; setTimeout(() =&gt; resolve(42), 500));
+}
+
+<span class="cmt">// Versión con .then() (esta ya funciona)</span>
+obtenerNumero().then(n =&gt; console.log(<span class="cmt">'Con then:'</span>, n));
+
+<span class="cmt">// 👉 Tu versión con async/await (hace lo mismo)</span>
+<span class="kw">async function</span> mostrarNumero() {
+  <span class="todo">// 👉 const n = await obtenerNumero();</span>
+  <span class="todo">// 👉 console.log('Con await:', n);</span>
+}
+mostrarNumero();
+</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 3 — try / catch
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">3</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; try / catch / finally</div>
+          <h2 class="exercise-title">Manejar errores con try / catch</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Con Promesas atrapabas errores con <code>.catch()</code>. Con async/await usas el <code>try / catch</code> de toda la vida — el mismo que ya conoces del código normal. Vas a simular un login que puede fallar y manejarlo con elegancia.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea <code>function autenticar(usuario, clave)</code> que retorne una Promesa: con <code>setTimeout</code> de 500ms, si <code>clave === '1234'</code> resuelve con <code>{ usuario, token: 'abc123' }</code>; en cualquier otro caso rechaza con <code>new Error('Clave incorrecta')</code>.
+          </li>
+          <li>
+            Crea <code>async function iniciarSesion(usuario, clave)</code> que, dentro de un bloque <code>try</code>, haga <code>await autenticar(...)</code> e imprima <code>"✅ Bienvenido"</code> con el token.
+          </li>
+          <li>
+            Agrega un bloque <code>catch (err)</code> que imprima <code>"❌ Error:"</code> con <code>err.message</code>, y un bloque <code>finally</code> que imprima <code>"Intento de login finalizado"</code>.
+            <span class="detail">El bloque finally se ejecuta SIEMPRE, haya salido bien o mal. Sirve para cerrar cosas o apagar un "cargando...".</span>
+          </li>
+          <li>
+            Prueba <code>iniciarSesion('ana', '1234')</code> (éxito) y <code>iniciarSesion('ana', 'mala')</code> (error). Verifica que el programa no se rompe cuando falla.
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>Cuando una Promesa que estás esperando con <code>await</code> se rechaza, el error "salta" como un <code>throw</code> normal y cae en tu bloque <code>catch</code>. Por eso <code>try/catch</code> reemplaza a <code>.catch()</code>: es el mismo manejo de errores que ya usabas en código síncrono.</p>
+        </div>
+
+        <div class="code-starter">
+          <span class="c-label">🧩 Código para arrancar — completa los 👉</span>
+<pre><span class="kw">function</span> autenticar(usuario, clave) {
+  <span class="kw">return new</span> Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      <span class="todo">// 👉 si clave === '1234'  ->  resolve({ usuario, token: 'abc123' })</span>
+      <span class="todo">// 👉 si no                ->  reject(new Error('Clave incorrecta'))</span>
+    }, 500);
+  });
+}
+
+<span class="kw">async function</span> iniciarSesion(usuario, clave) {
+  <span class="kw">try</span> {
+    <span class="todo">// 👉 const datos = await autenticar(usuario, clave);</span>
+    <span class="todo">// 👉 console.log('✅ Bienvenido, token:', datos.token);</span>
+  } <span class="kw">catch</span> (err) {
+    <span class="todo">// 👉 console.log('❌ Error:', err.message);</span>
+  } <span class="kw">finally</span> {
+    <span class="todo">// 👉 console.log('Intento de login finalizado');</span>
+  }
+}
+
+<span class="todo">// 👉 pruébala con la clave correcta y con una incorrecta</span>
+iniciarSesion(<span class="cmt">'ana'</span>, <span class="cmt">'1234'</span>);
+iniciarSesion(<span class="cmt">'ana'</span>, <span class="cmt">'mala'</span>);
+</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 4 — La ganancia: paralelo
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">4</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; Promise.all · rendimiento</div>
+          <h2 class="exercise-title">La ganancia: secuencial vs paralelo</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          Este es el ejercicio más importante de la actividad. Vas a cargar tres recursos que <strong>no dependen entre sí</strong> de dos maneras y a medir el tiempo de cada una. La diferencia te va a sorprender — y es la razón principal para usar <code>Promise.all</code>.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea 3 funciones que retornen Promesas con distintos tiempos: <code>getUsuarios()</code> (800ms), <code>getProductos()</code> (600ms) y <code>getVentas()</code> (700ms). Cada una resuelve con un texto o número cualquiera.
+            <span class="detail">Usa setTimeout dentro de un new Promise, igual que en los ejercicios anteriores.</span>
+          </li>
+          <li>
+            <strong>Versión lenta (secuencial):</strong> crea <code>async function cargarEnFila()</code> que guarde el tiempo inicial con <code>const t0 = Date.now()</code>, haga los 3 <code>await</code> uno tras otro, y al final imprima <code>Date.now() - t0</code> como el tiempo total.
+            <span class="detail">Al poner un await debajo del otro, cada uno espera a que termine el anterior. Los tiempos se suman: ~2100ms.</span>
+          </li>
+          <li>
+            <strong>Versión rápida (paralela):</strong> crea <code>async function cargarJuntas()</code> que use <code>const [u, p, v] = await Promise.all([getUsuarios(), getProductos(), getVentas()])</code> y mida el tiempo igual.
+            <span class="detail">Promise.all lanza las 3 al mismo tiempo. El tiempo total es el de la más lenta (~800ms), no la suma.</span>
+          </li>
+          <li>
+            Ejecuta las dos versiones y compara los tiempos impresos. Escribe en un comentario cuánto tiempo ahorraste.
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>La regla de oro: si las operaciones <strong>NO dependen unas de otras</strong>, no las esperes en fila — lánzalas juntas con <code>Promise.all</code>. <code>const [a, b, c] = await Promise.all([...])</code> te devuelve un array con los resultados en el mismo orden, y con <em>destructuring</em> les pones nombre de una.</p>
+        </div>
+
+        <div class="code-starter">
+          <span class="c-label">🧩 Código para arrancar — completa los 👉</span>
+<pre><span class="cmt">// 3 cargas independientes con distintos tiempos</span>
+<span class="kw">function</span> getUsuarios()  { <span class="kw">return new</span> Promise(r =&gt; setTimeout(() =&gt; r(<span class="cmt">'usuarios'</span>), 800)); }
+<span class="todo">// 👉 getProductos() igual pero 600ms</span>
+<span class="todo">// 👉 getVentas() igual pero 700ms</span>
+
+<span class="cmt">// LENTA — un await debajo del otro (se suman los tiempos)</span>
+<span class="kw">async function</span> cargarEnFila() {
+  <span class="kw">const</span> t0 = Date.now();
+  <span class="todo">// 👉 await getUsuarios();  await getProductos();  await getVentas();</span>
+  console.log(<span class="cmt">'En fila:'</span>, Date.now() - t0, <span class="cmt">'ms'</span>);
+}
+
+<span class="cmt">// RÁPIDA — todas juntas con Promise.all (solo la más lenta)</span>
+<span class="kw">async function</span> cargarJuntas() {
+  <span class="kw">const</span> t0 = Date.now();
+  <span class="todo">// 👉 const [u, p, v] = await Promise.all([ getUsuarios(), getProductos(), getVentas() ]);</span>
+  console.log(<span class="cmt">'En paralelo:'</span>, Date.now() - t0, <span class="cmt">'ms'</span>);
+}
+
+cargarEnFila();
+cargarJuntas();
+</pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══════════════════════════════════════
+         MINI 5 — Pasos que SÍ dependen
+    ══════════════════════════════════════════ -->
+    <article class="exercise-card">
+      <div class="exercise-card-header">
+        <div class="exercise-number">5</div>
+        <div class="exercise-meta">
+          <div class="exercise-tag">Mini Ejercicio &nbsp;·&nbsp; secuencia obligatoria</div>
+          <h2 class="exercise-title">Cuando la secuencia es obligatoria</h2>
+        </div>
+      </div>
+
+      <div class="exercise-body">
+        <p class="scenario">
+          No todo se puede paralelizar. A veces cada paso necesita el resultado del anterior, y ahí <code>await</code> en secuencia es exactamente lo correcto. Vas a cargar un "hilo" completo: primero el usuario, luego sus posts, luego los comentarios de su primer post.
+        </p>
+
+        <div class="req-label">Requerimientos</div>
+        <ul class="req-list">
+          <li>
+            Crea <code>buscarUsuario(nombre)</code> que retorne una Promesa con <code>{ id: 7, nombre }</code> (300ms).
+          </li>
+          <li>
+            Crea <code>postsDe(userId)</code> que retorne una Promesa con un array de posts, por ejemplo <code>[{ id: 10, titulo: 'Mi primer post' }]</code> (300ms). <strong>Necesita el id del usuario.</strong>
+          </li>
+          <li>
+            Crea <code>comentariosDe(postId)</code> que retorne una Promesa con un array de strings, por ejemplo <code>['¡Genial!', 'Muy útil']</code> (300ms). <strong>Necesita el id del post.</strong>
+          </li>
+          <li>
+            Crea <code>async function cargarHilo()</code> con <code>try/catch</code> que encadene los 3 pasos con <code>await</code> en secuencia: usuario → sus posts → comentarios del primer post. Imprime el resultado de cada paso.
+            <span class="detail">Aquí NO puedes usar Promise.all: no puedes pedir los posts sin tener antes el id del usuario. La secuencia es obligatoria.</span>
+          </li>
+          <li>
+            En un comentario, explica con tus palabras por qué este caso es distinto al del Mini 4.
+          </li>
+        </ul>
+
+        <div class="hint-box">
+          <div class="hint-label">Pista</div>
+          <p>La pregunta clave siempre es: <strong>¿el paso B necesita el resultado del paso A?</strong> Si la respuesta es SÍ → <code>await</code> en secuencia (como acá). Si es NO → <code>Promise.all</code> (como en el Mini 4). Dominar esta decisión es lo que separa a quien "usa async/await" de quien "entiende async/await".</p>
+        </div>
+
+        <div class="code-starter">
+          <span class="c-label">🧩 Código para arrancar — completa los 👉</span>
+<pre><span class="kw">function</span> buscarUsuario(nombre) { <span class="kw">return new</span> Promise(r =&gt; setTimeout(() =&gt; r({ id: 7, nombre }), 300)); }
+<span class="todo">// 👉 postsDe(userId) -> resuelve con [{ id: 10, titulo: 'Mi primer post' }]  (300ms)</span>
+<span class="todo">// 👉 comentariosDe(postId) -> resuelve con ['¡Genial!', 'Muy útil']  (300ms)</span>
+
+<span class="kw">async function</span> cargarHilo() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> usuario = <span class="kw">await</span> buscarUsuario(<span class="cmt">'Ana'</span>);
+    console.log(<span class="cmt">'1. Usuario:'</span>, usuario.nombre);
+    <span class="todo">// 👉 const posts = await postsDe(usuario.id);      // usa usuario.id</span>
+    <span class="todo">// 👉 const coments = await comentariosDe(posts[0].id);  // usa posts[0].id</span>
+    <span class="todo">// 👉 imprime los posts y los comentarios</span>
+  } <span class="kw">catch</span> (err) {
+    console.log(<span class="cmt">'Error:'</span>, err.message);
+  }
+}
+cargarHilo();
+</pre>
+        </div>
+      </div>
+    </article>
+
+  </div><!-- /exercise-grid -->
+
+  <!-- ─── DIVIDER PROYECTO FINAL ─── -->
+  <div class="divider">
+    <span class="divider-text">— Proyecto Final —</span>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       PROYECTO FINAL — Panel de Usuarios
+  ══════════════════════════════════════════════════════════ -->
+  <article class="project-card">
+    <div class="project-header">
+      <div class="project-badge">Proyecto Final</div>
+      <div>
+        <h2 class="project-title">Panel de Usuarios</h2>
+        <p class="project-subtitle">Una mini-app que integra todo lo aprendido en el módulo + async/await</p>
+      </div>
+    </div>
+
+    <div class="project-body">
+      <p class="project-desc">
+        Vas a construir un panel que carga una lista de usuarios desde un "servidor" simulado y los muestra en tarjetas. El proyecto integra todo lo del módulo: una <strong>clase</strong> (Lección 1), un <strong>Map</strong> (Lección 2), manipulación del <strong>DOM y eventos</strong> (Lección 3) y, como columna vertebral, <strong>async/await</strong> con <code>Promise.all</code> y <code>try/catch</code> (Lección 4). El archivo debe llamarse <code>panel.html</code> y funcionar sin internet (datos simulados).
+      </p>
+
+      <!-- GRUPO 1: Datos y clase -->
+      <div class="req-group">
+        <div class="req-group-title">1 · Datos simulados y la clase Usuario</div>
+        <ul class="req-list">
+          <li>
+            Define un array <code>USUARIOS_DB</code> con al menos 5 objetos, cada uno con <code>id</code>, <code>nombre</code>, <code>email</code> y <code>ciudad</code>.
+            <span class="detail">Ejemplo: { id: 1, nombre: 'Ana García', email: 'ana@mail.com', ciudad: 'Santiago' }</span>
+          </li>
+          <li>
+            Crea una clase <code>Usuario</code> con un campo privado <code>#activo</code> (inicia en <code>false</code>), un getter <code>iniciales</code> (las primeras letras de nombre y apellido) y un método <code>activar()</code> que ponga <code>#activo</code> en <code>true</code>.
+          </li>
+          <li>
+            Crea <code>function getUsuarios()</code> que retorne una Promesa: con <code>setTimeout</code> (600ms) resuelve con <code>USUARIOS_DB</code>. Simula un servidor.
+            <span class="detail">Esta función simula la carga de datos: devuelve una Promesa que resuelve después de un tiempo. Más adelante los datos vendrán de un servidor real, pero el patrón es el mismo.</span>
+          </li>
+          <li>
+            Crea también <code>function getEstadisticas()</code> que retorne una Promesa (400ms) con un objeto <code>{ totalVisitas: 1250, ciudadTop: 'Santiago' }</code>.
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 2: Carga con async/await -->
+      <div class="req-group">
+        <div class="req-group-title">2 · Carga con async/await + Promise.all</div>
+        <ul class="req-list">
+          <li>
+            Crea <code>async function iniciarPanel()</code> que, dentro de un <code>try</code>, muestre primero un mensaje de "Cargando..." en el DOM.
+          </li>
+          <li>
+            Carga los usuarios y las estadísticas <strong>en paralelo</strong> con <code>await Promise.all([getUsuarios(), getEstadisticas()])</code>, ya que son datos independientes.
+            <span class="detail">Usa destructuring: const [usuarios, stats] = await Promise.all([...]).</span>
+          </li>
+          <li>
+            Convierte cada objeto de <code>usuarios</code> en una instancia de la clase <code>Usuario</code> y guárdalos en un <code>Map</code> indexado por <code>id</code> (id → instancia de Usuario).
+          </li>
+          <li>
+            Agrega un bloque <code>catch (err)</code> que muestre un mensaje de error amigable en el DOM (no un error técnico), y un <code>finally</code> que quite el mensaje de "Cargando...".
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 3: Render al DOM -->
+      <div class="req-group">
+        <div class="req-group-title">3 · Renderizado al DOM</div>
+        <ul class="req-list">
+          <li>
+            Muestra una barra superior con las estadísticas cargadas (total de visitas y ciudad top).
+          </li>
+          <li>
+            Por cada usuario del <code>Map</code>, crea una tarjeta en el DOM que muestre sus iniciales (usando el getter), su nombre, su email y su ciudad.
+            <span class="detail">Puedes usar createElement o innerHTML, lo que prefieras. La tarjeta debe verse ordenada y legible.</span>
+          </li>
+          <li>
+            Cada tarjeta debe tener un botón <strong>"Activar"</strong>. Al hacer clic (evento <code>click</code>), llama al método <code>activar()</code> del usuario correspondiente, cambia visualmente la tarjeta (por ejemplo un borde verde o una etiqueta "Activo") y deshabilita el botón.
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 4: Extra -->
+      <div class="req-group">
+        <div class="req-group-title">4 · Botón de recarga con manejo de error</div>
+        <ul class="req-list">
+          <li>
+            Agrega un botón <strong>"Recargar"</strong> que vuelva a ejecutar <code>iniciarPanel()</code>.
+          </li>
+          <li>
+            Modifica <code>getUsuarios()</code> para que falle el <strong>20% de las veces</strong> (usando <code>Math.random()</code>, rechaza con un <code>Error</code>). Así, al recargar varias veces, tarde o temprano se dispara el <code>catch</code> y puedes comprobar que tu manejo de errores funciona de verdad.
+            <span class="detail">Este es el objetivo de simular fallos: que tu try/catch no sea decorativo, sino que realmente atrape errores reales.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- GRUPO 5: Requisitos técnicos -->
+      <div class="req-group">
+        <div class="req-group-title">5 · Requisitos técnicos obligatorios</div>
+        <ul class="req-list">
+          <li>
+            Toda la asincronía debe resolverse con <code>async/await</code> y <code>try/catch</code>. No uses <code>.then()</code>/<code>.catch()</code> en este proyecto (ya los practicaste; ahora toca la sintaxis moderna).
+          </li>
+          <li>
+            La carga de usuarios y estadísticas debe ir en <strong>paralelo</strong> con <code>Promise.all</code>, porque son independientes.
+          </li>
+          <li>
+            El código debe estar organizado en funciones con nombres descriptivos (por ejemplo <code>iniciarPanel</code>, <code>renderUsuarios</code>, <code>renderStats</code>). Evita bloques de más de 20 líneas sin extraer funciones.
+          </li>
+          <li>
+            Todos los datos son simulados con <code>setTimeout</code> dentro de Promesas: todo corre en el navegador, sin consultar ningún servidor externo.
+          </li>
+        </ul>
+      </div>
+
+      <div class="hint-box">
+        <div class="hint-label">Pista del proyecto</div>
+        <p>Divídelo en etapas y prueba cada una antes de seguir: (1) crea los datos y la clase, y comprueba en consola que <code>getUsuarios()</code> resuelve; (2) escribe <code>iniciarPanel()</code> con el <code>Promise.all</code> y muestra los datos con <code>console.log</code> antes de tocar el DOM; (3) recién ahí construye las tarjetas; (4) agrega los botones de activar y recargar; (5) al final activa el fallo del 20% para probar el <code>catch</code>. Recuerda la regla del Mini 4 y 5: usuarios y estadísticas van en paralelo (no dependen entre sí), pero si un paso necesitara el resultado de otro, iría en secuencia.</p>
+      </div>
+
+      <div class="code-starter">
+        <span class="c-label">🧩 Esqueleto para arrancar — completa los 👉</span>
+<pre><span class="cmt">// ── 1) Datos y clase ──────────────────────────────</span>
+<span class="kw">const</span> USUARIOS_DB = [
+  { id: 1, nombre: <span class="cmt">'Ana García'</span>, email: <span class="cmt">'ana@mail.com'</span>, ciudad: <span class="cmt">'Santiago'</span> },
+  <span class="todo">// 👉 agrega al menos 4 usuarios más</span>
+];
+
+<span class="kw">class</span> Usuario {
+  #activo = <span class="kw">false</span>;
+  <span class="kw">constructor</span>(datos) { Object.assign(<span class="kw">this</span>, datos); }
+  <span class="todo">// 👉 get iniciales() { ... }   // primeras letras de nombre y apellido</span>
+  <span class="todo">// 👉 activar() { this.#activo = true; }</span>
+}
+
+<span class="cmt">// ── 2) "Servidor" simulado ────────────────────────</span>
+<span class="kw">function</span> getUsuarios() {
+  <span class="kw">return new</span> Promise((resolve, reject) =&gt; {
+    setTimeout(() =&gt; {
+      <span class="todo">// 👉 (etapa 5) if (Math.random() &lt; 0.2) return reject(new Error('Servidor caído'));</span>
+      resolve(USUARIOS_DB);
+    }, 600);
+  });
+}
+<span class="todo">// 👉 getEstadisticas() -> resuelve { totalVisitas: 1250, ciudadTop: 'Santiago' } (400ms)</span>
+
+<span class="cmt">// ── 3) Carga con async/await + Promise.all ────────</span>
+<span class="kw">async function</span> iniciarPanel() {
+  <span class="kw">try</span> {
+    <span class="todo">// 👉 muestra "Cargando..." en el DOM</span>
+    <span class="todo">// 👉 const [usuarios, stats] = await Promise.all([ getUsuarios(), getEstadisticas() ]);</span>
+    <span class="todo">// 👉 convierte cada usuario en new Usuario(...) y guárdalos en un Map por id</span>
+    <span class="todo">// 👉 renderStats(stats);  renderUsuarios(mapa);</span>
+  } <span class="kw">catch</span> (err) {
+    <span class="todo">// 👉 muestra un mensaje amigable en el DOM (no el error técnico)</span>
+  } <span class="kw">finally</span> {
+    <span class="todo">// 👉 quita el "Cargando..."</span>
+  }
+}
+iniciarPanel();
+</pre>
+      </div>
+    </div>
+  </article>
+
+  <!-- ─── ENTREGA ─── -->
+  <div class="entrega-card">
+    <div class="entrega-header">
+      <h2 class="entrega-title">Instrucciones de entrega &nbsp;·&nbsp; GitHub</h2>
+    </div>
+    <div class="entrega-body">
+      <div class="repo-block">
+        <span class="repo-comment"># Datos del repositorio</span><br>
+        Repositorio: &nbsp;&nbsp;<strong>m5-l4-async</strong><br>
+        Branch: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<strong>main</strong><br>
+        Archivos: &nbsp;&nbsp;&nbsp;&nbsp;<strong>mini1.js … mini5.js + panel.html</strong><br>
+        <span class="repo-comment"># (o un solo index.html con todos los ejercicios si prefieres)</span>
+      </div>
+
+      <ol class="entrega-steps">
+        <li>
+          Dentro de tu carpeta de trabajo, inicializa el repositorio Git:<br>
+          <code>git init</code>
+        </li>
+        <li>
+          Agrega todos los archivos al staging y crea el commit inicial:<br>
+          <code>git add .</code> &nbsp;→&nbsp; <code>git commit -m "feat: actividad lección 4 async/await"</code>
+        </li>
+        <li>
+          Crea un repositorio nuevo en <strong>github.com</strong> con el nombre exacto <code>m5-l4-async</code>. Déjalo público y <em>sin</em> inicializar (sin README).
+        </li>
+        <li>
+          Conecta tu repositorio local con GitHub y sube el código:<br>
+          <code>git remote add origin https://github.com/TU_USUARIO/m5-l4-async.git</code><br>
+          <code>git push -u origin main</code>
+        </li>
+        <li>
+          Verifica que todos los archivos aparezcan correctamente en GitHub y comparte el enlace del repositorio con tu docente.
+        </li>
+      </ol>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════ -->
+<footer>
+  Módulo 5 &nbsp;·&nbsp; Lección 4 &nbsp;·&nbsp; Talento Digital para Chile &nbsp;—&nbsp;
+  Ejercicios de práctica, no distribuir
+</footer>
+
+</body>
+</html>
